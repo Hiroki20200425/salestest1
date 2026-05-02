@@ -1,0 +1,422 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, RefreshCw, ChevronRight, Award } from 'lucide-react';
+
+const questions = [
+  {
+    question: "鬼管理専門塾は、主にどのような受験生を対象としたサービスですか？",
+    options: [
+      "既に偏差値が70以上あり、自学自習の習慣が完全に身についている",
+      "何をすればいいか分からず、勉強習慣はないが、難関校に合格したい",
+      "学校の授業だけで十分に成績が伸びており、質問だけしたい",
+      "週に1回のペースでゆっくりと自分のペースで受験勉強を進めたい"
+    ],
+    correctIndex: 1,
+    explanation: "勉強習慣がないものの難関校合格を目指す受験生を対象に、徹底的な管理指導を行います。"
+  },
+  {
+    question: "鬼管理専門塾では、受験勉強はいつから始めるべきだと推奨していますか？",
+    options: [
+      "高校3年生の夏休みから",
+      "部活動を引退してから",
+      "今すぐ",
+      "志望校が明確に決まってから"
+    ],
+    correctIndex: 2,
+    explanation: "「受験にフライングはない」「後回しにする理由がない」として、今すぐ始めることが最善だと強調しています。"
+  },
+  {
+    question: "鬼管理専門塾が考える「1日の適切な勉強時間」に対するスタンスとして、最も適切なものはどれですか？",
+    options: [
+      "1日3時間やれば十分である",
+      "合格する勉強になっていないなら、必要最低限以外の時間はすべて勉強に充てるべき",
+      "睡眠時間を3時間まで削ってでも勉強するべきである",
+      "学校の授業を含めて1日8時間を目標にするべきである"
+    ],
+    correctIndex: 1,
+    explanation: "効率が良く合格に直結しているなら時間は問わないが、自信がないのであれば必要最低限以外の時間はすべて勉強に捧げるべきだと主張しています。"
+  },
+  {
+    question: "成績が上がらない塾・予備校の限界として挙げられている「週1回の指導では変化が遅すぎる」とはどういうことですか？",
+    options: [
+      "授業の進むスピードが早すぎて、生徒がついていけないこと",
+      "授業がない日が生じるため、「自分でやらなければ」と思うが結局やらないスキマ時間のロスが生じること",
+      "週に1回では講師と生徒の信頼関係が築けないこと",
+      "1週間経つと、講師自身が何を教えたか忘れてしまうこと"
+    ],
+    correctIndex: 1,
+    explanation: "週1～2回の指導では、授業のない日に学習がストップしてしまい、この「勉強のブランク」が成績が上がらない最大の原因だと説明しています。"
+  },
+  {
+    question: "鬼管理専門塾は、塾に入らず「独学」で勉強することについてどのように考えていますか？",
+    options: [
+      "誰でも簡単にできる最もおすすめの勉強法である",
+      "お金がかからないため、すべての受験生がまず独学を試すべきである",
+      "独学では絶対に難関校に合格できない",
+      "カリキュラム作成や分析等をごく一部の受験生以外は、指導を受けた方が良い"
+    ],
+    correctIndex: 3,
+    explanation: "独学は自分で全てを調べる必要があり「損をする」上に相談相手もいないため、自己管理が完璧にできるごく一部の人以外は塾を利用すべきだと考えています。"
+  },
+  {
+    question: "鬼管理専門塾が指摘する「成績が上がらない塾・予備校の3つの限界」に含まれないものはどれですか？",
+    options: [
+      "情報を得るだけでは、人は変わらない",
+      "全員と同じ指導では偏差値は50に収束する",
+      "塾や予備校のテキストの質が低すぎる",
+      "週1回の指導では、変化が遅すぎる"
+    ],
+    correctIndex: 2,
+    explanation: "テキストや授業の質が低いと批判しているのではなく、質の高い授業であっても「システム（環境）」そのものに限界があるという主張です。"
+  },
+  {
+    question: "塾や予備校で「クラス全員が同じ授業を受け、同じ課題をやっている」状態を、鬼管理専門塾はどのような指導だと表現していますか？",
+    options: [
+      "偏差値70の指導",
+      "偏差値50の指導",
+      "偏差値30の指導",
+      "偏差値測定不能の指導"
+    ],
+    correctIndex: 1,
+    explanation: "偏差値は相対評価であるため、みんなと同じ勉強をしているだけでは平均（偏差値50）に収束してしまうと表現しています。"
+  },
+  {
+    question: "成績を上げるための唯一の方法として、鬼管理専門塾は何を変えるしかないと主張していますか？",
+    options: [
+      "使う参考書の種類",
+      "受講する科目の数",
+      "睡眠時間の長さ",
+      "勉強をする環境（行動を変える仕組み）"
+    ],
+    correctIndex: 3,
+    explanation: "「情報を与える」のではなく、「やらなきゃ終わる」という状況に追い込み「行動を変える仕組み（環境）」を提供することでのみ成績は上がると主張しています。"
+  },
+  {
+    question: "1日単位での鬼管理において、「今日やるべきこと」はどのように指示されますか？",
+    options: [
+      "「今日は英語を頑張ろう」といった大まかな目標を伝える",
+      "「1日10時間勉強する」という時間の目標だけを伝える",
+      "時間・場所・教材・目的などを5W1Hで定義し、数値化して指示する",
+      "生徒自身にその日の予定をすべて考えさせる"
+    ],
+    correctIndex: 2,
+    explanation: "「英単語500語を暗記し、長文読解3題を解く」のように、いつ・どこで・何を・なぜ・どのように行うかを明確に数値化して指示します。"
+  },
+  {
+    question: "1週間単位での鬼管理で行われる確認テストにおいて、合格ラインを下回った場合どうなりますか？",
+    options: [
+      "次の週の課題が減らされる",
+      "即座に追加課題が出される",
+      "ペナルティとして退塾になる",
+      "もう一度同じテストを受けるまで帰れない"
+    ],
+    correctIndex: 1,
+    explanation: "テストで「できない」ことが可視化された場合、理解・定着するまで即座に追加課題が出され、ごまかしを許しません。"
+  },
+  {
+    question: "「なぜ授業では成績が上がらないのか」を説明する際、鬼管理専門塾は何の例えを用いていますか？",
+    options: [
+      "サッカーの試合観戦",
+      "ピアノの演奏",
+      "自転車に乗る練習",
+      "料理の作り方"
+    ],
+    correctIndex: 2,
+    explanation: "「他人が自転車に乗るのを見ているだけで、自分も乗れるようになるのか？」という例えを用いて、自分で実践しないと身につかないことを説明しています。"
+  },
+  {
+    question: "「授業では成績が上がらない理由」のデメリットとして、鬼管理専門塾が述べていないものはどれですか？",
+    options: [
+      "理解が早い生徒は、簡単な授業に付き合わされ時間を浪費する",
+      "理解が遅い生徒は、理解が追いつかず置いていかれる",
+      "講師がすべての生徒の進捗を完璧に把握できる",
+      "個々の課題に合わせた対策ができない"
+    ],
+    correctIndex: 2,
+    explanation: "集団授業では個々の課題に合わせた対策ができず、進捗把握も困難であると考えているため、これはデメリット（あるいは事実）として述べていません。"
+  },
+  {
+    question: "鬼管理専門塾は、受験を「競争」と捉えた上で、周りと同じ授業を受けることについてどう述べていますか？",
+    options: [
+      "協調性が生まれ、モチベーションが上がる",
+      "安心感が得られるため、本番で実力を発揮しやすい",
+      "基礎を固めるためには最も効率的な方法である",
+      "「周りとの差」をつけられないため、目標達成には近づけない"
+    ],
+    correctIndex: 3,
+    explanation: "難関校に合格するには「周りとは違う努力」が必要であり、同じ授業を受けていては差がつけられないと述べています。"
+  },
+  {
+    question: "自学自習（鬼管理）は、週1回の授業を受ける受験生と比べて、最大でどれくらいのスピードで学習を進めることが可能だと述べていますか？",
+    options: [
+      "約2倍",
+      "約5倍",
+      "7倍",
+      "10倍"
+    ],
+    correctIndex: 2,
+    explanation: "授業が週1回（月4回）しか進まないのに対し、鬼管理では毎日（週7日・月30日）計画を進めるため、「7倍のスピード」で進められるとしています。"
+  },
+  {
+    question: "鬼管理専門塾のオンライン指導や面談で使用されるビデオ通話ツールは何ですか？",
+    options: [
+      "Skype",
+      "Google Meet",
+      "Zoom",
+      "Microsoft Teams"
+    ],
+    correctIndex: 2,
+    explanation: "FAQページにて、指導の際には「Zoom」というオンラインビデオツールを利用すると明記されています。"
+  },
+  {
+    question: "鬼管理専門塾を受講するにあたり、パソコン（PC）の購入についてどのように回答していますか？",
+    options: [
+      "必須である",
+      "PCはないと受講できないが、タブレットなら可能",
+      "最初の1ヶ月だけ必須である",
+      "必須ではない（スマホ一台で可能）"
+    ],
+    correctIndex: 3,
+    explanation: "PCを購入する必要は全くなく、スマホ一台で難関校を目指すことが可能だとFAQで回答しています。"
+  },
+  {
+    question: "「家だと勉強できないから自習室を使いたい」という受験生に対し、鬼管理専門塾はどのような見解を示していますか？",
+    options: [
+      "自習室の利用を全面的に推奨している",
+      "自習室よりもカフェでの勉強を推奨している",
+      "家で勉強できない受験生は入塾を断っている",
+      "自習室は解決策ではなく「対処」であり、まずは家の環境を改善するべき"
+    ],
+    correctIndex: 3,
+    explanation: "自習室に頼ると「家に帰った瞬間に勉強ができなくなる」ため、まずは部屋の誘惑を排除し、家で勉強できる体制を作ることが先決だと述べています。"
+  },
+  {
+    question: "鬼管理専門塾は、成績が上がる受験生と上がらない受験生の決定的な違いは何だと述べていますか？",
+    options: [
+      "生まれ持った地頭の良さ",
+      "持っている参考書や問題集の数",
+      "塾に通った期間の長さ",
+      "情報の量ではなく、行動の質"
+    ],
+    correctIndex: 3,
+    explanation: "「授業を受けるだけ（情報を得るだけ）」では何も変わらず、具体的な行動計画を実行する「行動の質」が結果を分けると強調しています。"
+  },
+  {
+    question: "鬼管理専門塾が、日々のタスク管理を通じて受験生の「迷いをゼロにする」ことを重視する理由は何ですか？",
+    options: [
+      "迷っている受験生を見ると講師がストレスを感じるから",
+      "迷うことは時間の無駄であり、睡眠時間を確保するため",
+      "親御さんに安心してもらうため",
+      "迷いがあると手が止まり、勉強時間が減って成績が上がらないから"
+    ],
+    correctIndex: 3,
+    explanation: "「何をすべきか」という迷いは学習の手を止めさせ、結果的に勉強時間の減少と成績低迷につながるため、塾側がすべてを管理して迷わせない環境を作ると説明しています。"
+  },
+  {
+    question: "第一志望校に合格できる受験生の割合と、指導中にアドバイスを受けて「実行する」受験生の割合は、ともに約何％だと言われていますか？",
+    options: [
+      "30%",
+      "50%",
+      "10%",
+      "5%"
+    ],
+    correctIndex: 2,
+    explanation: "難関大に合格するのも上位10％、そしてアドバイスを素直に「実行する」受験生も全体の10％であるという共通点を挙げ、受験における「素直さと行動力」の重要性を説いています。"
+  }
+];
+
+export default function App() {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [userAnswers, setUserAnswers] = useState([]);
+
+  const handleOptionSelect = (index) => {
+    if (isAnswered) return;
+    
+    const isCorrect = index === questions[currentQuestionIndex].correctIndex;
+    if (isCorrect) setScore(score + 1);
+    
+    setSelectedOptionIndex(index);
+    setIsAnswered(true);
+    
+    const newAnswerRecord = {
+      questionIndex: currentQuestionIndex,
+      selected: index,
+      isCorrect: isCorrect
+    };
+    setUserAnswers([...userAnswers, newAnswerRecord]);
+  };
+
+  const handleNext = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedOptionIndex(null);
+      setIsAnswered(false);
+    } else {
+      setShowResult(true);
+    }
+  };
+
+  const resetQuiz = () => {
+    setCurrentQuestionIndex(0);
+    setSelectedOptionIndex(null);
+    setIsAnswered(false);
+    setScore(0);
+    setShowResult(false);
+    setUserAnswers([]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const QuizScreen = () => {
+    const q = questions[currentQuestionIndex];
+    
+    return (
+      <div className="w-full max-w-3xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+          {/* Header */}
+          <div className="bg-indigo-600 p-6 text-white flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h2 className="text-xl font-bold">鬼管理専門塾 理解度確認テスト</h2>
+            <span className="bg-indigo-800 px-4 py-1 rounded-full text-sm font-medium whitespace-nowrap">
+              問題 {currentQuestionIndex + 1} / {questions.length}
+            </span>
+          </div>
+
+          {/* Question */}
+          <div className="p-6 sm:p-8">
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 mb-8 leading-relaxed">
+              {q.question}
+            </p>
+
+            {/* Options */}
+            <div className="space-y-4">
+              {q.options.map((opt, idx) => {
+                let btnClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between ";
+                
+                if (!isAnswered) {
+                  btnClass += "border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 text-gray-700 cursor-pointer";
+                } else {
+                  if (idx === q.correctIndex) {
+                    btnClass += "border-green-500 bg-green-50 text-green-800 font-medium cursor-default";
+                  } else if (idx === selectedOptionIndex) {
+                    btnClass += "border-red-500 bg-red-50 text-red-800 cursor-default";
+                  } else {
+                    btnClass += "border-gray-200 opacity-50 text-gray-500 cursor-default";
+                  }
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => handleOptionSelect(idx)}
+                    disabled={isAnswered}
+                    className={btnClass}
+                  >
+                    <span className="pr-4 text-sm sm:text-base leading-relaxed">{opt}</span>
+                    {isAnswered && idx === q.correctIndex && <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />}
+                    {isAnswered && idx === selectedOptionIndex && idx !== q.correctIndex && <XCircle className="w-6 h-6 text-red-500 flex-shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Explanation & Next Button */}
+            {isAnswered && (
+              <div className="mt-8 animate-fade-in">
+                <div className={`p-5 sm:p-6 rounded-xl ${selectedOptionIndex === q.correctIndex ? 'bg-green-100' : 'bg-red-100'}`}>
+                  <p className={`text-lg font-bold mb-2 flex items-center gap-2 ${selectedOptionIndex === q.correctIndex ? 'text-green-800' : 'text-red-800'}`}>
+                    {selectedOptionIndex === q.correctIndex ? '✅ 正解！' : '❌ 不正解...'}
+                  </p>
+                  <p className="text-gray-800 leading-relaxed text-sm sm:text-base">
+                    <span className="font-bold">解説：</span> {q.explanation}
+                  </p>
+                </div>
+                
+                <div className="mt-8 flex justify-end">
+                  <button
+                    onClick={handleNext}
+                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 sm:px-8 py-3 rounded-full font-bold transition-colors w-full sm:w-auto justify-center"
+                  >
+                    {currentQuestionIndex < questions.length - 1 ? '次の問題へ' : '結果を見る'}
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const ResultScreen = () => {
+    const wrongAnswers = userAnswers.filter(a => !a.isCorrect);
+
+    return (
+      <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-white rounded-2xl shadow-xl w-full max-w-3xl mx-auto">
+        <Award className="w-20 h-20 sm:w-24 sm:h-24 text-yellow-500 mb-6" />
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">結果発表</h2>
+        <p className="text-lg sm:text-xl text-gray-600 mb-8">
+          あなたのスコア: <span className="text-3xl sm:text-4xl font-bold text-indigo-600">{score}</span> / {questions.length}
+        </p>
+
+        {/* メッセージ */}
+        <p className="text-base sm:text-lg font-medium text-gray-700 mb-8 text-center bg-slate-50 p-4 rounded-xl w-full border border-slate-200">
+          {score === questions.length ? "完璧です！鬼管理の真髄を完全に理解しています！" :
+           score >= 16 ? "素晴らしい！非常に高い理解度です！" :
+           "惜しい！間違えた問題を確認して、もう一度挑戦しましょう！"}
+        </p>
+
+        {/* 間違えた問題の復習 */}
+        {wrongAnswers.length > 0 && (
+          <div className="w-full mb-8 text-left">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+              <RefreshCw className="w-5 h-5 text-indigo-500" />
+              間違えた問題の復習 ({wrongAnswers.length}問)
+            </h3>
+            <div className="space-y-6">
+              {wrongAnswers.map((ans, idx) => {
+                 const q = questions[ans.questionIndex];
+                 return (
+                   <div key={idx} className="bg-red-50 p-4 sm:p-5 rounded-lg border border-red-200">
+                     <p className="font-semibold text-gray-800 mb-3 leading-relaxed">
+                       Q{ans.questionIndex + 1}. {q.question}
+                     </p>
+                     <div className="space-y-2 mb-3">
+                       <p className="text-sm text-red-600 bg-white p-2 rounded border border-red-100 flex items-start gap-2">
+                         <span className="font-bold flex-shrink-0">❌ あなたの回答:</span> 
+                         <span>{q.options[ans.selected]}</span>
+                       </p>
+                       <p className="text-sm text-green-700 font-medium bg-white p-2 rounded border border-green-200 flex items-start gap-2">
+                         <span className="font-bold flex-shrink-0">⭕ 正解:</span>
+                         <span>{q.options[q.correctIndex]}</span>
+                       </p>
+                     </div>
+                     <div className="text-sm text-gray-700 bg-white p-3 sm:p-4 rounded border border-gray-200 mt-2 leading-relaxed">
+                       <span className="font-bold text-indigo-600">💡 解説：</span> {q.explanation}
+                     </div>
+                   </div>
+                 )
+              })}
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={resetQuiz}
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-full font-bold transition-all transform hover:scale-105 w-full sm:w-auto justify-center shadow-lg hover:shadow-xl"
+        >
+          <RefreshCw className="w-5 h-5" />
+          もう一度やり直す
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+      {showResult ? <ResultScreen /> : <QuizScreen />}
+    </div>
+  );
+}
